@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BioStack AI — Клинический Биохакинг</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0B0B0C;
+            color: #E4E4E7;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(0.97); }
+        }
+        .overdose-pulse {
+            animation: pulse 1.8s infinite ease-in-out;
+            border-color: #FF3B30 !important;
+            box-shadow: 0 0 15px rgba(255, 59, 48, 0.45);
+        }
+        .clinical-glow {
+            box-shadow: 0 0 25px rgba(52, 199, 89, 0.12);
+        }
+    </style>
+</head>
+<body class="min-h-screen text-gray-200 py-6 px-4 max-w-lg mx-auto pb-24">
+
+    <!-- Header Section -->
+    <div class="flex items-center justify-between mb-8">
+        <div class="flex flex-col gap-0.5">
+            <div class="flex items-center gap-2">
+                <span class="text-xs bg-[#34C759]/10 text-[#34C759] font-mono py-1 px-2.5 rounded-full font-bold uppercase tracking-wider">PREMIUM OFFLINE</span>
+            </div>
+            <h1 class="text-2xl font-extrabold text-white tracking-tight mt-1">BioStack <span class="text-[#34C759]">AI</span></h1>
+            <p class="text-[10px] text-gray-400 uppercase tracking-widest font-mono">Clinically Checked Compiler</p>
+        </div>
+        <div class="w-10 h-10 rounded-full bg-[#161618] border border-[#242427] flex items-center justify-center text-[#34C759]">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin-slow"><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </div>
+    </div>
+
+    <!-- MAIN VIEWPORT CONTAINER -->
+    <div id="view-stack" class="flex flex-col gap-6">
+        <!-- SCORE & QUICK ACTIONS -->
+        <div class="bg-[#161618] border border-[#242427] rounded-3xl p-5 clinical-glow flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <div class="flex flex-col">
+                    <span class="text-[10px] text-gray-500 font-mono text-xs uppercase tracking-widest">Парсинг стека:</span>
+                    <span id="score-label" class="text-4xl font-black text-white mt-1">100%</span>
+                </div>
+                <button onclick="triggerOptimization()" class="bg-[#34C759] hover:bg-[#34C759]/90 text-black font-extrabold text-xs py-3 px-4 rounded-2xl flex items-center justify-center gap-1.5 transition-all shadow-lg active:scale-95 uppercase">
+                    <span>ИИ-Оптимизация</span>
+                </button>
+            </div>
+            
+            <!-- Rec recommendation container -->
+            <div id="clinical-notices" class="flex flex-col gap-2"></div>
+        </div>
+
+        <!-- DYNAMIC SLOT BUDGETER CONTROLLER -->
+        <div class="bg-[#161618] border border-[#242427] rounded-3xl p-5 flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-xs font-bold font-mono tracking-widest text-gray-400 uppercase">Окна Приема (2-6)</h3>
+                <div class="flex gap-2">
+                    <button onclick="removeSlot()" class="bg-[#FF3B30]/10 border border-[#FF3B30]/20 hover:bg-[#FF3B30]/15 text-[#FF3B30] text-[10px] px-2.5 py-1.5 rounded-lg font-bold font-mono uppercase">
+                        - Удалить
+                    </button>
+                    <button onclick="showAddSlotPanel()" class="bg-[#34C759]/10 border border-[#34C759]/20 hover:bg-[#34C759]/15 text-[#34C759] text-[10px] px-2.5 py-1.5 rounded-lg font-bold font-mono uppercase">
+                        + Добавить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Custom Slot presets inline selection -->
+            <div id="add-slot-panel" class="hidden bg-[#0B0B0C] border border-[#242427] rounded-2xl p-3 flex flex-col gap-2">
+                <span class="text-[10px] font-mono text-gray-400">ВЫБЕРИТЕ ПРЕСЕТ ПРИЕМА:</span>
+                <div class="grid grid-cols-2 gap-2" id="slot-presets-grid"></div>
+            </div>
+
+            <div id="slots-holder" class="flex flex-col gap-3"></div>
+        </div>
+
+        <!-- MICROELEMENT AUDIT (BENTO LIST) -->
+        <div class="bg-[#161618] border border-[#242427] rounded-3xl p-5 flex flex-col gap-4">
+            <h3 class="text-xs font-bold font-mono tracking-widest text-gray-400 uppercase">Суточный аудит нутриентов (RDA VS UL)</h3>
+            <div id="audit-bento-grid" class="flex flex-col gap-3.5"></div>
+        </div>
+    </div>
+
+    <!-- SCAN TAB CONTROLS -->
+    <div id="view-scan" class="hidden flex flex-col gap-6">
+        <div class="bg-[#161618] border border-[#242427] rounded-3xl p-5 flex flex-col gap-4">
+            <h2 class="text-xl font-bold text-white">ИИ-Поиск комплексов и веществ</h2>
+            <div class="relative">
+                <input type="text" id="offline-search-input" oninput="runOfflineSearch()" placeholder="Введите Animal Pak, ADAM, Ежовик..." class="w-full bg-[#0B0B0C] border border-[#242427] rounded-2xl px-4 py-3.5 text-xs text-white focus:outline-none focus:border-gray-500 font-mono" />
+            </div>
+
+            <div id="offline-results-box" class="flex flex-col gap-2 mt-2 max-h-64 overflow-y-auto"></div>
+        </div>
+
+        <!-- Interactive Setup Panel -->
+        <div id="offline-setup-panel" class="hidden bg-[#161618] border border-[#242427] rounded-3xl p-5 flex flex-col gap-4">
+            <h3 id="setup-title" class="text-lg font-extrabold text-white">Настройка приема</h3>
+            <div class="flex flex-col gap-3">
+                <div class="flex flex-col gap-1">
+                    <label class="text-[10px] font-mono text-gray-400">ХИМИЧЕСКАЯ ФОРМА / БРЕНД:</label>
+                    <select id="setup-form-select" class="bg-[#0B0B0C] border border-[#242427] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gray-500"></select>
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-[10px] font-mono text-gray-400" id="setup-dose-label">ДОЗИРОВКА:</label>
+                    <input type="number" id="setup-dose-input" class="bg-[#0B0B0C] border border-[#242427] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gray-500 font-mono" />
+                </div>
+                <div class="flex flex-col gap-1">
+                    <label class="text-[10px] font-mono text-gray-400">ИНТЕРВАЛ ПРИЕМА:</label>
+                    <select id="setup-slot-select" class="bg-[#0B0B0C] border border-[#242427] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-gray-500"></select>
+                </div>
+                <button onclick="commitAddSupplement()" class="bg-[#34C759] text-black font-extrabold text-xs py-3 px-4 rounded-xl mt-2 uppercase transition-all shadow-lg active:scale-95">
+                    Добавить в стек
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- PROFILE/EXPORT VIEW -->
+    <div id="view-profile" class="hidden flex flex-col gap-6">
+        <div class="bg-[#161618] border border-[#242427] rounded-3xl p-5 flex flex-col gap-4 text-center">
+            <span class="text-3xl">🧩</span>
+            <h2 class="text-xl font-bold text-white">Автономный экспортный модуль</h2>
+            <p class="text-xs text-gray-400 leading-relaxed">
+                Вы успешно экспортировали BioStack AI в локальный HTML-файл. Приложение автономно сохраняет ваши изменения в памяти браузера, не требуя интернета.
+            </p>
+            <div class="border-t border-[#242427] pt-4 flex flex-col gap-2.5">
+                <button onclick="generateTextChecklist()" class="bg-[#161618] border border-[#242427] hover:border-gray-500 text-white font-bold text-xs py-3 px-4 rounded-xl flex items-center justify-center gap-2">
+                    Скопировать Текстовый Клин-Чеклист
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DEEP DIVE MODAL SHEET -->
+    <div id="detail-modal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-end justify-center px-4 pb-6">
+        <div class="bg-[#161618] border border-[#242427] w-full max-w-md rounded-3xl p-5 flex flex-col gap-4 max-h-[85vh] overflow-y-auto relative animate-glideIn shadow-2xl">
+            <button onclick="closeDetailModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+            <div id="modal-content-holder" class="flex flex-col gap-3"></div>
+        </div>
+    </div>
+
+    <!-- TOAST INJECTOR -->
+    <div id="toast" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 bg-[#1C1C1E] border border-gray-800 text-white px-4 py-2.5 rounded-2xl shadow-2xl font-mono text-[11px] leading-relaxed max-w-[85%] text-center z-50 animate-fadeIn"></div>
+
+    <!-- STATIC BOTTOM NAVIGATION TAB BAR -->
+    <div class="fixed bottom-0 left-0 right-0 bg-[#0B0B0C]/80 backdrop-blur-xl border-t border-[#1C1C1E] py-2 z-40 max-w-lg mx-auto">
+        <div class="grid grid-cols-3 text-center">
+            <button onclick="switchTab('stack')" id="tab-btn-stack" class="flex flex-col items-center gap-1 text-[#34C759] transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zm0 10l-10-5 10 5 10-5-10 5zm0 5l-10-5 10 5 10-5-10 5z"/></svg>
+                <span class="text-[9px] font-bold tracking-widest uppercase">Стек</span>
+            </button>
+            <button onclick="switchTab('scan')" id="tab-btn-scan" class="flex flex-col items-center gap-1 text-gray-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2zM12 11v6M9 14h6"/></svg>
+                <span class="text-[9px] font-bold tracking-widest uppercase">ИИ-Поиск</span>
+            </button>
+            <button onclick="switchTab('profile')" id="tab-btn-profile" class="flex flex-col items-center gap-1 text-gray-500 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>
+                <span class="text-[9px] font-bold tracking-widest uppercase">Профиль</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- CLINICAL SCRIPT -->
+    <script>
+        const DB = [{"id":"animalpak","nameRu":"Animal Pak (Universal Nutrition)","nameEn":"Animal Pak","category":"Мультикомплексы премиум","description":"Ультимативный тренировочный комплекс для спортсменов. Содержит 11 таблеток/капсул в пакетике, покрывающих все дефициты.","forms":[{"name":"Animal Pak (1 пакет / порция)","bioavailability":85,"comment":"Золотой стандарт спортивной нутрициологии с полноценным аминокислотным и перформанс-профилем."}],"defaultDose":"1","unit":"порц","timingGuide":"Принимать строго утром во время плотного завтрака.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":9900,"Vitamin C (mg)":1000,"Vitamin D3 (IU)":680,"Vitamin E (IU)":300,"Vitamin B1 (mg)":76,"Vitamin B2 (mg)":76,"Vitamin B3 (mg)":82,"Vitamin B6 (mg)":72,"Folate (mcg)":400,"Vitamin B12 (mcg)":400,"Calcium (mg)":2000,"Phosphorus (mg)":1500,"Zinc (mg)":30,"Selenium (mcg)":50,"Copper (mg)":0.6,"Manganese (mg)":5,"Chromium (mcg)":60,"Magnesium (mg)":400}},{"id":"nowadamveg","nameRu":"ADAM Men's Multi Veg Caps (Now Foods)","nameEn":"ADAM Men's Multi (Veg Capsules)","category":"Мультикомплексы премиум","description":"Специальная мужская формула в вегетарианских капсулах. Повышенное содержание коферментных форм витаминов группы B.","forms":[{"name":"Now ADAM Veg Capsules (3 капсулы / порция)","bioavailability":90,"comment":"Отличный профиль биодоступности, легко усваивается благодаря липидным носителям."}],"defaultDose":"1","unit":"порц","timingGuide":"Принимать в обед во время еды.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":10000,"Vitamin C (mg)":250,"Vitamin D3 (IU)":1000,"Vitamin E (IU)":150,"Vitamin B1 (mg)":25,"Vitamin B2 (mg)":25,"Vitamin B3 (mg)":35,"Vitamin B6 (mg)":25,"Folate (mcg)":400,"Vitamin B12 (mcg)":250,"Calcium (mg)":50,"Iodine (mcg)":150,"Magnesium (mg)":25,"Zinc (mg)":30,"Selenium (mcg)":200,"Copper (mg)":0.5,"Manganese (mg)":2,"Chromium (mcg)":120,"Coenzyme Q10 (mg)":15}},{"id":"nowadamtabs","nameRu":"ADAM Men's Multi Tablets (Now Foods)","nameEn":"ADAM Men's Multi (Tablets)","category":"Мультикомплексы премиум","description":"Мужской комплекс ADAM в прессованных таблетках. Состав отличается от капсульной версии повышенной концентрацией кальция и магния.","forms":[{"name":"Now ADAM Tablets (2 таблетки / порция)","bioavailability":80,"comment":"Плотный прессованный таблеточный формат. Кальций и магний выше, чем в Veg Caps."}],"defaultDose":"1","unit":"порц","timingGuide":"Принимать во время еды утром или в обед.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":10000,"Vitamin C (mg)":250,"Vitamin D3 (IU)":1000,"Vitamin E (IU)":150,"Vitamin B1 (mg)":25,"Vitamin B2 (mg)":25,"Vitamin B3 (mg)":35,"Vitamin B6 (mg)":25,"Folate (mcg)":400,"Vitamin B12 (mcg)":120,"Calcium (mg)":150,"Iodine (mcg)":150,"Magnesium (mg)":75,"Zinc (mg)":30,"Selenium (mcg)":200,"Copper (mg)":1,"Manganese (mg)":2,"Chromium (mcg)":200,"Coenzyme Q10 (mg)":10}},{"id":"noweve","nameRu":"EVE Women's Multi (Now Foods)","nameEn":"EVE Women's Multi","category":"Мультикомплексы премиум","description":"Специализированная женская формула с добавлением железа, цинка и экстрактов клюквы, граната и асаи.","forms":[{"name":"Now EVE Women's Multi (3 гелевые капсулы / порция)","bioavailability":88,"comment":"Идеально сбалансировано под женскую физиологию с учетом кофакторов кроветворения (железо + фолиевая)."}],"defaultDose":"1","unit":"порц","timingGuide":"Принимать во время завтрака или обеда.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":5000,"Vitamin C (mg)":300,"Vitamin D3 (IU)":1000,"Vitamin E (IU)":200,"Vitamin B1 (mg)":25,"Vitamin B2 (mg)":25,"Vitamin B3 (mg)":25,"Vitamin B6 (mg)":25,"Folate (mcg)":800,"Vitamin B12 (mcg)":120,"Calcium (mg)":250,"Iron (mg)":18,"Iodine (mcg)":150,"Magnesium (mg)":100,"Zinc (mg)":15,"Selenium (mcg)":200,"Copper (mg)":1,"Manganese (mg)":2,"Chromium (mcg)":120,"Coenzyme Q10 (mg)":10}},{"id":"twoperday","nameRu":"Two-Per-Day (Life Extension)","nameEn":"Two-Per-Day Multivitamin","category":"Мультикомплексы премиум","description":"Лидер по дозировкам активных компонентов в США. Премиальные метилированные коферменты.","forms":[{"name":"Two-Per-Day Capsules (2 капсулы / порция)","bioavailability":95,"comment":"Магическая дозировка витамина B12 (300 мкг) и селена (200 мкг). Премиум сырье."}],"defaultDose":"1","unit":"порц","timingGuide":"Разделить на утренний и обеденный приемы пищи.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":5000,"Vitamin C (mg)":470,"Vitamin D3 (IU)":2000,"Vitamin E (IU)":100,"Vitamin B1 (mg)":75,"Vitamin B2 (mg)":50,"Vitamin B3 (mg)":50,"Vitamin B6 (mg)":75,"Folate (mcg)":400,"Vitamin B12 (mcg)":300,"Iodine (mcg)":150,"Magnesium (mg)":100,"Zinc (mg)":25,"Selenium (mcg)":200,"Manganese (mg)":2,"Chromium (mcg)":200}},{"id":"optimen","nameRu":"Opti-Men (Optimum Nutrition)","nameEn":"Opti-Men","category":"Мультикомплексы премиум","description":"Спортивные витамины №1 в мире для мужчин. Содержит аминокислотную смесь Amino-Blend и фитоэстрогенные блокаторы.","forms":[{"name":"Opti-Men Tablets (3 таблетки / порция)","bioavailability":82,"comment":"Мощный бустер работоспособности. Твердый прессованный таблеточный формат."}],"defaultDose":"1","unit":"порц","timingGuide":"Принимать во время плотных приемов пищи.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":10000,"Vitamin C (mg)":300,"Vitamin D3 (IU)":1500,"Vitamin E (IU)":200,"Vitamin B1 (mg)":75,"Vitamin B2 (mg)":75,"Vitamin B3 (mg)":75,"Vitamin B6 (mg)":50,"Folate (mcg)":600,"Vitamin B12 (mcg)":100,"Calcium (mg)":200,"Iodine (mcg)":150,"Magnesium (mg)":80,"Zinc (mg)":30,"Selenium (mcg)":200,"Copper (mg)":2,"Manganese (mg)":5,"Chromium (mcg)":120}},{"id":"optiwomen","nameRu":"Opti-Women (Optimum Nutrition)","nameEn":"Opti-Women","category":"Мультикомплексы премиум","description":"Суперпопулярная женская спортивная формула с фитоэстрогенами и фокусом на здоровье волос и кожи.","forms":[{"name":"Opti-Women Capsules (2 капсулы / порция)","bioavailability":85,"comment":"Превосходная формула для женщин с высоким содержанием железа (18 мг) и фолиевой кислоты."}],"defaultDose":"1","unit":"порц","timingGuide":"Принимать утром или во время обеда.","antagonists":[],"synergies":[],"composition":{"Vitamin A (IU)":5000,"Vitamin C (mg)":250,"Vitamin D3 (IU)":600,"Vitamin E (IU)":100,"Vitamin B1 (mg)":20,"Vitamin B2 (mg)":20,"Vitamin B3 (mg)":20,"Vitamin B6 (mg)":20,"Folate (mcg)":600,"Vitamin B12 (mcg)":100,"Calcium (mg)":150,"Iron (mg)":18,"Iodine (mcg)":150,"Magnesium (mg)":75,"Zinc (mg)":15,"Selenium (mcg)":70,"Copper (mg)":2,"Manganese (mg)":2,"Chromium (mcg)":120}},{"id":"magnesium","nameRu":"Магний","nameEn":"Magnesium","category":"Нервная система и Сон","description":"Участвует в 300+ ферментативных реакциях. Ключевой элемент для регуляции стресса, сна и мышечного тонуса.","forms":[{"name":"Магний Треонат (L-Threonate)","bioavailability":95,"comment":"Супер-форма. Единственный магний, который проходит в мозг. Прокачивает память, фокус, убирает туман в голове."},{"name":"Магний Глицинат / Бисглицинат (Glycinate)","bioavailability":85,"comment":"Премиум-хелат. Идеально для ЦНС, расслабления, против стресса и судорог. Не слабит."},{"name":"Магний Цитрат (Citrate)","bioavailability":30,"comment":"Хорошая база для кишечника, но слабит в больших дозах. Оптимально по цене/качеству."},{"name":"Магний Малат (Malate)","bioavailability":75,"comment":"С яблочной кислотой. Строго на утро. Дает энергию мышцам, убирает утреннюю разбитость."},{"name":"Магний Таурат (Taurate)","bioavailability":80,"comment":"С аминокислотой таурин. Идеален для сердца, сосудов и контроля давления."},{"name":"Магний Оксид (Oxide)","bioavailability":4,"comment":"Худшая форма. Не усваивается, вызывает диарею. Деньги на ветер."},{"name":"Магний Сульфат (Sulfate / Эпсом)","bioavailability":10,"comment":"Только для ванн или как жесткое слабительное. Внутрь в капсулах неэффективен."}],"defaultDose":"400","unit":"мг","timingGuide":"Малат — строго утром. Глицинат, Треонат, Таурат и Цитрат — на ночь или вечером.","antagonists":["calcium","iron","zinc"],"synergies":[{"target":"bcomplex","text":"Витамин B6 коактивирует транспорт магния внутрь клеток в 1.5 раза эффективнее."}]},{"id":"zinc","nameRu":"Цинк","nameEn":"Zinc","category":"Иммунитет и Гормоны","description":"Кофактор синтеза тестостерона и ферментов антиоксидантной защиты. Поддерживает иммунитет и кожу.","forms":[{"name":"Цинк Пиколинат (Picolinate)","bioavailability":75,"comment":"Отличная биодоступность, мягко для ЖКТ. Супер для иммунитета и кожи."},{"name":"Цинк Карнозин (Carnosine)","bioavailability":90,"comment":"Премиум заживляющая форма. Направленно лечит слизистую желудка, гастриты и язвы."},{"name":"Цинк Глицинат / Хелат (Bisglycinate)","bioavailability":80,"comment":"Максимальное усвоение. Не конкурирует с другими минералами."},{"name":"Цинк Цитрат (Citrate)","bioavailability":35,"comment":"Бюджетная рабочая форма."},{"name":"Цинк Оксид / Сульфат (Oxide / Sulfate)","bioavailability":10,"comment":"Дико раздражает желудок, часто вызывает тошноту. Избегать."}],"defaultDose":"25","unit":"мг","timingGuide":"Обед после еды. Не принимать натощак.","antagonists":["iron","calcium","magnesium"],"synergies":[{"target":"vitaminc","text":"Цинк в синергии с Витамином С создает непреодолимый щит против вирусной репликации."}]},{"id":"selenium","nameRu":"Селен","nameEn":"Selenium","category":"Щитовидная железа и Иммунитет","description":"Мощный антиоксидант и кофактор дейодиназ. Необходим для метаболизма гормонов щитовидной железы.","forms":[{"name":"Селенметионин / L-Селенометионин (Selenomethionine)","bioavailability":90,"comment":"Органическая форма. Идеальное усвоение, безопасно восполняет дефицит."},{"name":"Селенизированные дрожжи (Selenium Yeast)","bioavailability":80,"comment":"Натуральная пищевая форма, отлично усваивается щитовидной железой."},{"name":"Селенит натрия / Селенат (Sodium Selenite)","bioavailability":20,"comment":"Неорганическая форма. Низкое усвоение, потенциально токсичен в больших дозах."}],"defaultDose":"100","unit":"мкг","timingGuide":"Селен — мощный синергист Йода. Принимать утром.","antagonists":[],"synergies":[{"target":"iodine","text":"Защищает щитовидную железу от токсического влияния окислительных процессов при синтезе Т4 гормонов."}]},{"id":"iron","nameRu":"Железо","nameEn":"Iron","category":"Кроветворение и Энергия","description":"Дыхательный элемент гемоглобина. Устраняет тканевую гипоксию, хроническую усталость и анемию.","forms":[{"name":"Железо Бисглицинат / Хелат (Bisglycinate)","bioavailability":85,"comment":"Легкодоступное железо. Идеально поднимает ферритин, не вредит желудку."},{"name":"Липосомальное железо (Liposomal)","bioavailability":95,"comment":"Премиум технология. Упаковано в липосому, усваивается в кишечнике без контакта со слизистой желудка."},{"name":"Железо Фумарат / Глюконат (Fumarate)","bioavailability":25,"comment":"Чуть лучше сульфата, но все еще высок риск побочек со стороны ЖКТ."},{"name":"Железо Сульфат (Ferrous Sulfate)","bioavailability":10,"comment":"Ужасная аптечная форма. Вызывает дикие запоры, боли в желудке, темнеет эмаль зубов."}],"defaultDose":"20","unit":"мг","timingGuide":"Строго утром до завтрака натощак. Запивать только чистой водой или кислым соком.","antagonists":["calcium","magnesium","zinc"],"synergies":[{"target":"vitaminc","text":"🔥 Идеальная синергия! Витамин С увеличивает усвоение Железа в 2 раза."}]},{"id":"chromium","nameRu":"Хром","nameEn":"Chromium","category":"Обмен веществ и Похудение","description":"Ключевой фактор регулирования уровня сахара. Повышает чувствительность клеток к инсулину.","forms":[{"name":"Хром Пиколинат (Picolinate)","bioavailability":80,"comment":"Самая исследованная форма. Намертво отбивает тягу к сладкому и контролирует сахар."},{"name":"Хром Хлорид (Chloride)","bioavailability":2,"comment":"Практически не усваивается. Бесполезная неорганическая соль."}],"defaultDose":"200","unit":"мкг","timingGuide":"Принимать утром или во время обеда.","antagonists":[],"synergies":[]},{"id":"calcium","nameRu":"Кальций","nameEn":"Calcium","category":"Опорно-двигательный аппарат","description":"Основа костного матрикса и зубов. Участвует в мышечном сокращении и сердечном ритме.","forms":[{"name":"Кальций Гидроксиапатит / Хелат (Microcrystalline Hydroxyapatite)","bioavailability":80,"comment":"Премиум форма, сделана из костной ткани. Идет строго в кости и зубы, не кальцинирует сосуды."},{"name":"Кальций Цитрат (Citrate)","bioavailability":45,"comment":"Хорошая форма, усваивается даже при пониженной кислотности желудка."},{"name":"Кальций Карбонат (Carbonate)","bioavailability":15,"comment":"По сути — мел. Требует много соляной кислоты. Риск отложения камней в почках!"}],"defaultDose":"500","unit":"мг","timingGuide":"Принимать после обеда или вечером. Разносить с Магнием и Железом.","antagonists":["iron","zinc","magnesium"],"synergies":[{"target":"vitamind3","text":"Витамин D3 способствует полноценной абсорбции кальция из ЖКТ в кровоток."}]},{"id":"iodine","nameRu":"Йод","nameEn":"Iodine","category":"Энергия и Щитовидная железа","description":"Главное топливо для выработки гормонов щитовидной железы. Координирует скорость метаболизма.","forms":[{"name":"Калия Иодид (Potassium Iodide)","bioavailability":95,"comment":"Чистая синтетическая форма для щитовидки."},{"name":"Келп / Бурые водоросли (Kelp)","bioavailability":90,"comment":"Органический народный йод из морских водорослей вместе с важными природными кофакторами."}],"defaultDose":"150","unit":"мкг","timingGuide":"строго УТРО (дает мощный заряд энергии, на ночь вызовет бессонницу).","antagonists":[],"synergies":[{"target":"selenium","text":"Йод и селен вместе защищают метаболический синтез гормонов Т3 и Т4."}]},{"id":"lionsmane","nameRu":"Ежовик гребенчатый (Lion's Mane)","nameEn":"Lion's Mane Mushroom","category":"Ноотропы и Адаптогены","description":"Стимулирует выработку фактора роста нервов (NGF). Ускоряет нейрогенез, улучшает память, фокус и пластичность мозга.","forms":[{"name":"Экстракт Ежовика 10:1 (Горячая вода)","bioavailability":90,"comment":"Концентрированные водорастворимые бета-глюканы для иммунитета и когнитивного долголетия."},{"name":"Сухой мицелий (Стандартизованный)","bioavailability":80,"comment":"Содержит ценные эринацины, стимулирующие прорастание дендритов и нейропластичность."}],"defaultDose":"1000","unit":"мг","timingGuide":"Идеально принимать утром за 30 минут до первого приема пищи.","antagonists":[],"synergies":[{"target":"ltheanine","text":"Создает идеальное состояние фокуса без нервозности."}]},{"id":"bacopa","nameRu":"Бакопа Монье","nameEn":"Bacopa Monnieri","category":"Ноотропы и Адаптогены","description":"Аюрведический ноотроп для консолидации долговременной памяти и снижения уровня кортизола.","forms":[{"name":"Экстракт Бакопы (50% Бакозидов)","bioavailability":85,"comment":"Высокостандартизированное лечебное вещество для восстановления нейронных синапсов."}],"defaultDose":"300","unit":"мг","timingGuide":"Принимать во время еды, содержащей полезные жиры (обед или ужин).","antagonists":[],"synergies":[]},{"id":"rhodiola","nameRu":"Родиола Розовая","nameEn":"Rhodiola Rosea","category":"Ноотропы и Адаптогены","description":"Адаптоген физического и ментального утомления. Снижает усталость, сохраняет дофамин и серотонин.","forms":[{"name":"Экстракт Родиолы (3% Розавинов, 1% Салидрозида)","bioavailability":90,"comment":"Природный стимулятор. Помогает справляться со сверхусилиями."}],"defaultDose":"250","unit":"мг","timingGuide":"Принимать строго за 30 минут до завтрака. Не пить перед сном!","antagonists":[],"synergies":[]},{"id":"cordyceps","nameRu":"Кордицепс","nameEn":"Cordyceps Mushroom","category":"Ноотропы и Адаптогены","description":"Увеличивает клеточный уровень АТФ и потребление кислорода легкими. Идеально для спортивной выносливости.","forms":[{"name":"Экстракт Кордицепса Militaris (CS-4)","bioavailability":88,"comment":"Органический стандартизированный экстракт для быстрой спортивной адаптации и тонуса легких."}],"defaultDose":"1000","unit":"мг","timingGuide":"За 40-60 минут до высокоинтенсивной тренировки или утром.","antagonists":[],"synergies":[]},{"id":"ashwagandha","nameRu":"Ашваганда KSM-66","nameEn":"Ashwagandha KSM-66","category":"Ноотропы и Адаптогены","description":"Супер-адаптоген для блокировки стрессового гормона кортизола. Мягко успокаивает и повышает свободный тестостерон.","forms":[{"name":"Стандартизованный экстракт KSM-66 (5% витанолидов)","bioavailability":92,"comment":"Клинически чистая запатентованная формула корня ашваганды с максимальным КПД."}],"defaultDose":"600","unit":"мг","timingGuide":"Поздний вечер или перед сном. Снимает дневной стресс и расслабляет.","antagonists":[],"synergies":[{"target":"magnesium","text":"Усиливает ГАМК-активацию, убирая бессонницу за одно применение."}]},{"id":"alphagpc","nameRu":"Альфа-GPC","nameEn":"Alpha-GPC (L-alpha glycerylphosphorylcholine)","category":"Ноотропы и Адаптогены","description":"Высокодоступаный донор ацетилхолина (главного медиатора памяти и скорости мышления).","forms":[{"name":"Альфа-GPC порошок 50% (Стандартизованный)","bioavailability":95,"comment":"Легко проходит через ГЭБ, мгновенно повышает фокус речи и четкость реакций."}],"defaultDose":"300","unit":"мг","timingGuide":"Принимать утром или за 45 минут до тяжелой умственной / тренировочной сессии.","antagonists":[],"synergies":[{"target":"lionsmane","text":"Идеальная синергетическая связка для нейрогенеза и запоминания."}]},{"id":"creatine","nameRu":"Креатин","nameEn":"Creatine","category":"Спорт и Мышечный тонус","description":"Ресинтезирует молекулы АТФ во время интенсивных сокращений, повышая выносливость и гидратацию мышц.","forms":[{"name":"Креатин Гидрохлорид (HCL)","bioavailability":98,"comment":"Премиум-форма. Не требует фазы загрузки, меньше задерживает воду, щадит ЖКТ."},{"name":"Креатин Моногидрат (Monohydrate)","bioavailability":85,"comment":"Проверен годами. Задерживает воду в клетках, дает взрывную силу и мышечную наполненность."}],"defaultDose":"5000","unit":"мг","timingGuide":"Принимать утром или сразу после тренировки, желательно с быстрыми углеводами.","antagonists":[],"synergies":[]},{"id":"carnitine","nameRu":"L-Карнитин","nameEn":"L-Carnitine","category":"Энергообмен и Жиросжигание","description":"Транспортирует жирные кислоты в митохондрии для их последующего окисления с выработкой энергии.","forms":[{"name":"Ацетил-L-Карнитин (ALCAR)","bioavailability":95,"comment":"Проходит гематоэнцефалический барьер (ГЭБ). Мощная энергия для мозга, заменяет утренний туман на ясность."},{"name":"L-Карнитин Тартрат (Tartrate)","bioavailability":80,"comment":"Классическая форма для улучшения выносливости и ускорения жиросжигания во время тренировок."}],"defaultDose":"1000","unit":"мг","timingGuide":"За 30 минут до кардио или утром.","antagonists":[],"synergies":[]},{"id":"betaalanine","nameRu":"Бета-Аланин","nameEn":"Beta-Alanine","category":"Спорт и Мышечный тонус","description":"Предшественник карнозина, который буферизует молочную кислоту в мышцах, снижая закисление и отдаляя отказ.","forms":[{"name":"Чистый порошок Бета-Аланина","bioavailability":90,"comment":"Вызывает приятное парестезийное покалывание кожи (безопасный признак активации периферической нервной системы)."}],"defaultDose":"3200","unit":"мг","timingGuide":"Принимать за 20 минут до начала тренировки или в течение дня.","antagonists":[],"synergies":[]},{"id":"bcaa","nameRu":"BCAA/EAA Аминокислоты","nameEn":"BCAA / EAA","category":"Спорт и Мышечный тонус","description":"Незаменимые аминокислоты для блокировки мышечного катаболизма и запуска анаболического сигнального пути mTOR.","forms":[{"name":"Микронизированный порошок 2:1:1","bioavailability":95,"comment":"Мгновенное всасывание в русло крови в обход пищеварительного тракта."}],"defaultDose":"5000","unit":"мг","timingGuide":"Принимать во время или сразу после тренировки.","antagonists":[],"synergies":[]},{"id":"collagen","nameRu":"Коллаген Пептиды","nameEn":"Collagen","category":"Кожа, Суставы и Связки","description":"Структурный белок соединительной ткани. Питает коллагеновый дермальный каркасъ.","forms":[{"name":"Коллаген Пептиды (1 и 3 тип)","bioavailability":90,"comment":"Премиум легкие пептиды. Мгновенно встраиваются в соединительную ткань кожи, волос и ногтей."},{"name":"Коллаген 2 типа (для суставов)","bioavailability":85,"comment":"Неденатурированный коллаген. Работает на регенерацию хрящевых поверхностей суставов."}],"defaultDose":"5000","unit":"мг","timingGuide":"Строго натощак утром за 30 минут до еды отдельно от пищевых белков.","antagonists":[],"synergies":[{"target":"vitaminc","text":"Витамин С ускоряет сборку собственных коллагеновых волокон клетками-фибробластами."}]},{"id":"omega3","nameRu":"Омега-3","nameEn":"Omega-3 / Fish Oil","category":"Сердце, Сосуды и Мозг","description":"Полиненасыщенные жирные кислоты EPA и DHA. Критически важны для мембран клеток, сосудов и борьбы с системным воспалением.","forms":[{"name":"Реэтерифицированные триглицериды (rTG)","bioavailability":95,"comment":"Премиум высококонцентрированная и очищенная восстановительная форма."},{"name":"Натуральный триглицерид (TG)","bioavailability":80,"comment":"Естественное природное состояние, отлично усваивается, но имеет умеренные дозировки."},{"name":"Этиловый эфир (EE)","bioavailability":55,"comment":"Синтетический концентрат. Требует обязательного жирного приема пищи для расщепления."}],"defaultDose":"1000","unit":"мг","timingGuide":"Принимать во время жиросодержащей еды (утро или обед).","antagonists":[],"synergies":[{"target":"vitamind3","text":"Совместный прием жирорастворимого витамина D3 с Омегой повышает его всасывание кишечником."}]},{"id":"vitamind3","nameRu":"Витамин D3","nameEn":"Vitamin D3","category":"Иммунитет, Кости и Энергия","description":"Активатор более 2000 генов. Стероидный гормоноподобный агент, определяющий тонус иммунитета и усвоение кальция.","forms":[{"name":"Холекальциферол на масляной основе","bioavailability":90,"comment":"Мицеллированная масляная форма, быстро всасывается даже при пониженной ферментации."},{"name":"Сухой порошок (капсулы)","bioavailability":50,"comment":"Хуже усваивается, требует обильной жирной пищи в рационе для активации липазы."}],"defaultDose":"2000","unit":"МЕ","timingGuide":"Утро или обед во время сытной еды.","antagonists":[],"synergies":[{"target":"vitamink2","text":"Витамин K2 направляет высвобожденный D3 кальций строго в кости, оберегая сосуды от кальцификации."}]},{"id":"vitaminc","nameRu":"Витамин C","nameEn":"Vitamin C","category":"Антиоксиданты и Синтез","description":"Главный восстановитель свободных радикалов, оптимизатор железа и модулятор надпочечников при стрессе.","forms":[{"name":"Аскорбат Натрия (буферизованный)","bioavailability":80,"comment":"Некислый премиум-минерал. Мягкий для слизистых желудка, идеален для мегадоз."},{"name":"Липосомальный эстер","bioavailability":95,"comment":"Вершина клинической биохимии. Нано-липосома преодолевает желудочный барьер без потерь."},{"name":"Аскорбиновая кислота","bioavailability":40,"comment":"Простая кислая форма. Нагружает почки при больших дозах и раздражает гастритный желудок."}],"defaultDose":"500","unit":"мг","timingGuide":"Принимать утром или в обед. Отлично работает совместно с железом и коллагеном.","antagonists":[],"synergies":[{"target":"iron","text":"Позволяет переводить трехвалентное негемовое железо в усвояемое двухвалентное."}]},{"id":"probiotics","nameRu":"Пробиотики","nameEn":"Probiotics","category":"ЖКТ и Микробиом","description":"Микробиологические культуры. Восстанавливают барьер при синдроме дырявого кишечника и синтезируют серотонин.","forms":[{"name":"Мультиштаммовый комплекс 10+ млрд КОЕ","bioavailability":85,"comment":"Высококонцентрированный штаммовый микс с кислотоустойчивой оболочкой капсулы."},{"name":"Жидкие ферментированные бактерии","bioavailability":70,"comment":"Активная живая форма, но быстро разрушается при контакте с агрессивным желудочным соком."}],"defaultDose":"1","unit":"капс","timingGuide":"Поздний вечер или перед сном, на пустой желудок (когда выработка кислоты минимальна).","antagonists":[],"synergies":[]},{"id":"bcomplex","nameRu":"Витамины группы B","nameEn":"B-Complex","category":"Клеточная Энергия и Мозг","description":"Управляют нейротрансмиттерами, синтезом миелина и скоростью детоксикации (метилирования) в печени.","forms":[{"name":"Метилированные активные формы (Coenzyme)","bioavailability":90,"comment":"Премиум коферменты (Метилкобаламин, L-Метилфолат, P-5-P). Сразу включаются в метаболизм."},{"name":"Обычные синтетические формы","bioavailability":25,"comment":"Перегружают печень процессом метилирования. Неэффективны при полиморфизме MTHFR."}],"defaultDose":"1","unit":"капс","timingGuide":"Утро во время еды. Дают мощный прилив сил, бодрят.","antagonists":[],"synergies":[{"target":"magnesium","text":"Витамин B6 резко улучшает биодоступность магния, проталкивая и задерживая его в клетке."}]},{"id":"coenzymeq10","nameRu":"Коэнзим Q10","nameEn":"Coenzyme Q10","category":"Митохондрии и Сердце","description":"Энергетическая искра митохондрий. Необходим клеткам сердца и мозга для синтеза аэробной энергии.","forms":[{"name":"Убихинол","bioavailability":90,"comment":"Клинически активная восстановленная форма. Высочайший КПД, мгновенный антиоксидантный запуск."},{"name":"Убихинон","bioavailability":30,"comment":"Окисленная форма. Для начала работы клетке требуется время и ресурсы на ее восстановление."}],"defaultDose":"100","unit":"мг","timingGuide":"Утро или обед во время сытного приема еды вместе с Omega-3 или растительным маслом.","antagonists":[],"synergies":[{"target":"omega3","text":"Растворяется в незаменимых жирных кислотах Омега-3, многократно усиливая клеточную биохимию."}]},{"id":"curcumin","nameRu":"Куркумин","nameEn":"Curcumin","category":"Противовоспалительное","description":"Природный блокатор воспалительного цитокина NF-kB. Мощная разгрузка печени и защита хрящей суставов.","forms":[{"name":"Липосомальный / Фитосомальный","bioavailability":90,"comment":"Премиум нано-соединение куркуминоидов с фосфолипидами сои или подсолнечника."},{"name":"С пиперином (черным перцем)","bioavailability":60,"comment":"Пиперин тормозит ферменты печени, увеличивая клеточную циркуляцию куркумина на +2000%."},{"name":"Обычный сухой экстракт 95%","bioavailability":5,"comment":"Крайне низкое усвоение. Почти целиком выводится транзитом через толстый кишечник."}],"defaultDose":"500","unit":"мг","timingGuide":"Обед или ужин со здоровыми пищевыми жирами.","antagonists":[],"synergies":[]},{"id":"vitamink2","nameRu":"Витамин K2","nameEn":"Vitamin K2 MK-7","category":"Сосуды и Кости","description":"Инструктор кальция. Активирует белок остеокальцин, который забирает кальций из артериальных бляшек и строит кости.","forms":[{"name":"Менахинон-7 / MK-7","bioavailability":95,"comment":"Клинический золотой стандарт. Долго циркулирует в крови (Т1/2 до 72 часов), распределяясь по тканям."},{"name":"MK-4","bioavailability":30,"comment":"Остается в сыворотке крови считанные часы. Требует частых приемов в космических дозировках."}],"defaultDose":"100","unit":"мг","timingGuide":"Обед или вечер вместе с D3 и полезными липидами.","antagonists":[],"synergies":[{"target":"vitamind3","text":"Идеальная синергическая связка: D3 всасывает кальций, а K2 рекрутирует его в костный матрикс."}]},{"id":"ltheanine","nameRu":"L-Теанин","nameEn":"L-Theanine","category":"Нейромедиаторы и Антистресс","description":"Аминокислота зеленого чая. Повышает выработку ГАМК и генерирует успокаивающие альфа-волны в коре мозга.","forms":[{"name":"Свободный аминокислотный порошок","bioavailability":85,"comment":"Чистый L-Теанин с моментальным прохождением через ГЭБ и мягким нейромодулирующим эффектом."}],"defaultDose":"200","unit":"мг","timingGuide":"Утром с кофеинсодержащими напитками (устраняет джиттер) или на ночь за 1 час до сна (глубокий сон).","antagonists":[],"synergies":[{"target":"bcomplex","text":"Поддерживает синтез серотонина и мелатонина вместе с активной группой B."}]}];
+        const NUTRIENT_STANDARDS = {"Vitamin A (IU)":{"rda":5000,"ul":10000,"unit":"МЕ"},"Vitamin C (mg)":{"rda":90,"ul":2000,"unit":"мг"},"Vitamin D3 (IU)":{"rda":2000,"ul":10000,"unit":"МЕ"},"Vitamin E (IU)":{"rda":30,"ul":1000,"unit":"МЕ"},"Vitamin B1 (mg)":{"rda":1.5,"ul":100,"unit":"мг"},"Vitamin B2 (mg)":{"rda":1.7,"ul":100,"unit":"мг"},"Vitamin B3 (mg)":{"rda":20,"ul":150,"unit":"мг"},"Vitamin B6 (mg)":{"rda":2,"ul":100,"unit":"мг"},"Folate (mcg)":{"rda":400,"ul":1000,"unit":"мкг"},"Vitamin B12 (mcg)":{"rda":2.4,"ul":300,"unit":"мкг"},"Calcium (mg)":{"rda":1000,"ul":2500,"unit":"мг"},"Phosphorus (mg)":{"rda":700,"ul":4000,"unit":"мг"},"Iodine (mcg)":{"rda":150,"ul":1100,"unit":"мкг"},"Magnesium (mg)":{"rda":400,"ul":800,"unit":"мг"},"Zinc (mg)":{"rda":15,"ul":40,"unit":"мг"},"Selenium (mcg)":{"rda":55,"ul":400,"unit":"мкг"},"Copper (mg)":{"rda":0.9,"ul":10,"unit":"мг"},"Manganese (mg)":{"rda":2.3,"ul":11,"unit":"мг"},"Chromium (mcg)":{"rda":35,"ul":1000,"unit":"мкг"},"Potassium (mg)":{"rda":3500,"ul":4700,"unit":"мг"},"Vitamin K2 (mcg)":{"rda":120,"ul":1000,"unit":"мкг"},"Iron (mg)":{"rda":18,"ul":45,"unit":"мг"},"L-Theanine (mg)":{"rda":200,"ul":1200,"unit":"мг"},"L-Carnitine (mg)":{"rda":1000,"ul":5000,"unit":"мг"},"Creatine (mg)":{"rda":5000,"ul":25000,"unit":"мг"},"Beta-Alanine (mg)":{"rda":3200,"ul":6400,"unit":"мг"},"Coenzyme Q10 (mg)":{"rda":100,"ul":1200,"unit":"мг"},"Curcumin (mg)":{"rda":500,"ul":8000,"unit":"мг"},"Collagen (mg)":{"rda":5000,"ul":20000,"unit":"мг"}};
+        
+        let userStack = localStorage.getItem('offline_saved_stack') ? JSON.parse(localStorage.getItem('offline_saved_stack')) : [{"id":"init-d3","supplementId":"vitamind3","selectedForm":"Холекальциферол на масляной основе","dose":2000,"timeSlotId":"morning_empty"},{"id":"1lgu8b1","supplementId":"zinc","selectedForm":"Пиколинат/Глицинат","dose":25,"timeSlotId":"morning_empty"},{"id":"h28ejwi","supplementId":"ltheanine","selectedForm":"Свободный аминокислотный порошок","dose":100,"timeSlotId":"morning"},{"id":"0s1smo7","supplementId":"magnesium","selectedForm":"Магний Глицинат / Бисглицинат (Glycinate)","dose":400,"timeSlotId":"morning"},{"id":"l8g8g9p","supplementId":"coenzymeq10","selectedForm":"Убихинон","dose":100,"timeSlotId":"morning"},{"id":"instance-1779620304692-780","supplementId":"betaalanine","selectedForm":"Чистый порошок Бета-Аланина","dose":3200,"timeSlotId":"morning_empty"}];
+        let slots = localStorage.getItem('offline_saved_slots') ? JSON.parse(localStorage.getItem('offline_saved_slots')) : [{"id":"morning_empty","label":"Утро (натощак)","time":"07:30","type":"empty_stomach"},{"id":"breakfast","label":"Завтрак","time":"08:30","type":"morning"}];
+        let expandedId = null;
+
+        let selectedSearchSupId = null;
+        let selectedSearchForm = '';
+
+        function saveState() {
+            localStorage.setItem('offline_saved_stack', JSON.stringify(userStack));
+            localStorage.setItem('offline_saved_slots', JSON.stringify(slots));
+        }
+
+        function switchTab(t) {
+            ['stack', 'scan', 'profile'].forEach(id => {
+                document.getElementById('view-' + id).classList.add('hidden');
+                document.getElementById('tab-btn-' + id).classList.remove('text-[#34C759]', 'text-gray-500');
+                document.getElementById('tab-btn-' + id).classList.add('text-gray-500');
+            });
+            document.getElementById('view-' + t).classList.remove('hidden');
+            document.getElementById('tab-btn-' + t).classList.add('text-[#34C759]');
+            document.getElementById('tab-btn-' + t).classList.remove('text-gray-500');
+        }
+
+        // Render slots listing and supplement lists inside them
+        function renderApp() {
+            saveState();
+            const holder = document.getElementById('slots-holder');
+            holder.innerHTML = '';
+
+            const evaluation = evaluateStack();
+            document.getElementById('score-label').innerText = evaluation.score + '%';
+
+            // Custom Recommendations display
+            const clinicalNotices = document.getElementById('clinical-notices');
+            clinicalNotices.innerHTML = '';
+            
+            if (evaluation.reports.length > 0) {
+                evaluation.reports.forEach(r => {
+                    const sevColor = r.severity === 'high' ? 'bg-[#FF3B30]/15 text-[#FF6358] border-[#FF3B30]/25' : 'bg-[#FF9500]/10 text-[#FF9500] border-[#FF9500]/20';
+                    clinicalNotices.innerHTML += `<div class="p-3 border rounded-2xl text-[11px] font-mono leading-relaxed ${sevColor}">${r.msg}</div>`;
+                });
+            } else {
+                clinicalNotices.innerHTML = `<div class="p-4 border border-[#34C759]/20 bg-[#34C759]/5 text-[#34C759] rounded-2xl text-xs font-mono font-bold text-center">🎯 Клинический стек безупречен! Все синергии активны, дефициты ликвидированы.</div>`;
+            }
+
+            slots.forEach((slot, slotIdx) => {
+                const itemsInSlot = userStack.filter(s => s.timeSlotId === slot.id);
+                
+                let slotHtml = `
+                <div class="bg-[#0B0B0C] border border-[#242427] rounded-2xl p-4 flex flex-col gap-3">
+                    <div class="flex items-center justify-between border-b border-[#242427] pb-2">
+                        <div class="flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-[#34C759]"></span>
+                            <span class="font-bold text-sm text-white">${slot.label}</span>
+                            <span class="text-[10px] text-gray-500 font-mono">(${slot.time})</span>
+                        </div>
+                        <span class="text-[10px] bg-gray-800 text-gray-400 font-mono px-2 py-0.5 rounded-full">${itemsInSlot.length} БАД</span>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                `;
+
+                if (itemsInSlot.length === 0) {
+                    slotHtml += `<div class="text-[11px] text-gray-600 italic py-2 font-mono text-center">Окно пусто. Добавьте добавки.</div>`;
+                } else {
+                    itemsInSlot.forEach(sup => {
+                        const db = DB.find(d => d.id === sup.supplementId);
+                        if (!db) return;
+                        const formInfo = db.forms.find(f => f.name === sup.selectedForm);
+                        const kpdVal = formInfo ? formInfo.bioavailability : 45;
+                        const cardBorder = kpdVal <= 15 ? 'border-[#FF3B30]/30 overdose-pulse bg-[#FF3B30]/5 hover:border-[#FF3B30]/50' : 'bg-[#161618] border-[#242427]';
+
+                        slotHtml += `
+                        <div class="border rounded-xl p-3 flex flex-col gap-2 transition-all cursor-pointer ${cardBorder}" onclick="openSupplementDetails('${sup.supplementId}')">
+                            <div class="flex items-center justify-between">
+                                <div class="flex flex-col gap-0.5">
+                                    <span class="font-bold text-[13px] text-white">${db.nameRu}</span>
+                                    <span class="text-[10px] text-gray-500 font-mono">${sup.selectedForm} — ${sup.dose} ${db.unit}</span>
+                                </div>
+                                <button onclick="event.stopPropagation(); deleteSupplement('${sup.id}')" class="text-gray-500 hover:text-red-500 p-1.5 rounded-lg">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                        `;
+                    });
+                }
+
+                slotHtml += `</div></div>`;
+                holder.innerHTML += slotHtml;
+            });
+
+            renderAuditGrid();
+        }
+
+        function deleteSupplement(instId) {
+            userStack = userStack.filter(s => s.id !== instId);
+            renderApp();
+            showNotice('Абсолютно удален БАД');
+        }
+
+        // Render micronutrients summaries board comparing RDA against UL
+        function renderAuditGrid() {
+            const auditGrid = document.getElementById('audit-bento-grid');
+            auditGrid.innerHTML = '';
+
+            const totals = {};
+            // Initialize
+            Object.keys(NUTRIENT_STANDARDS).forEach(k => totals[k] = 0);
+
+            userStack.forEach(sup => {
+                const db = DB.find(d => d.id === sup.supplementId);
+                if (!db) return;
+                
+                if (db.composition) {
+                    Object.entries(db.composition).forEach(([k, amt]) => {
+                        totals[k] = (totals[k] || 0) + (amt * sup.dose);
+                    });
+                } else {
+                    let mapped = null;
+                    switch (sup.supplementId) {
+                        case 'magnesium': mapped = "Magnesium (mg)"; break;
+                        case 'zinc': mapped = "Zinc (mg)"; break;
+                        case 'selenium': mapped = "Selenium (mcg)"; break;
+                        case 'iron': mapped = "Iron (mg)"; break;
+                        case 'chromium': mapped = "Chromium (mcg)"; break;
+                        case 'calcium': mapped = "Calcium (mg)"; break;
+                        case 'iodine': mapped = "Iodine (mcg)"; break;
+                        case 'vitamind3': mapped = "Vitamin D3 (IU)"; break;
+                        case 'vitaminc': mapped = "Vitamin C (mg)"; break;
+                        case 'coenzymeq10': mapped = "Coenzyme Q10 (mg)"; break;
+                        case 'curcumin': mapped = "Curcumin (mg)"; break;
+                        case 'vitamink2': mapped = "Vitamin K2 (mcg)"; break;
+                        case 'ltheanine': mapped = "L-Theanine (mg)"; break;
+                        case 'lionsmane': mapped = "Lion's Mane (mg)"; break;
+                        case 'bacopa': mapped = "Bacopa (mg)"; break;
+                        case 'rhodiola': mapped = "Rhodiola (mg)"; break;
+                        case 'cordyceps': mapped = "Cordyceps (mg)"; break;
+                        case 'ashwagandha': mapped = "Ashwagandha (mg)"; break;
+                        case 'alphagpc': mapped = "Alpha-GPC (mg)"; break;
+                        case 'creatine': mapped = "Creatine (mg)"; break;
+                        case 'carnitine': mapped = "L-Carnitine (mg)"; break;
+                        case 'betaalanine': mapped = "Beta-Alanine (mg)"; break;
+                        case 'collagen': mapped = "Collagen (mg)"; break;
+                    }
+                    if (mapped) {
+                        totals[mapped] = (totals[mapped] || 0) + sup.dose;
+                    }
+                }
+            });
+
+            let auditCounter = 0;
+            Object.entries(totals).forEach(([nut, val]) => {
+                if (val === 0) return;
+                auditCounter++;
+
+                const rules = NUTRIENT_STANDARDS[nut];
+                if (!rules) return;
+
+                const percentRda = Math.round((val / rules.rda) * 100);
+                const isOverdose = val > rules.ul;
+
+                const progressBg = isOverdose ? 'bg-[#FF3B30]' : percentRda >= 100 ? 'bg-[#34C759]' : 'bg-[#007AFF]';
+                const pulseClass = isOverdose ? 'border-2 border-[#FF3B30] overdose-pulse bg-[#FF3B30]/10' : 'bg-[#131314]';
+
+                auditGrid.innerHTML += `
+                <div class="p-3.5 rounded-2xl border border-[#242427] flex flex-col gap-2 ${pulseClass}">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[12px] font-bold text-white uppercase font-mono">${nut}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[10px] text-gray-400 font-mono font-bold">${val} ${rules.unit}</span>
+                            <span class="text-[10px] bg-white/5 text-white px-2 py-0.5 rounded font-mono font-extrabold">${percentRda}% RDA</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-1.5 bg-gray-800 rounded-full overflow-hidden">
+                        <div class="h-full rounded-full ${progressBg}" style="width: ${Math.min(100, (val / rules.ul) * 100)}%"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-[9px] text-gray-500 font-mono">
+                        <span>RDA: ${rules.rda} ${rules.unit}</span>
+                        <span>Max UL: ${rules.ul} ${rules.unit}</span>
+                    </div>
+                    ${isOverdose ? `<div class="text-[9px] text-[#FF6358] font-mono font-bold uppercase mt-1">⚠️ ПЕРЕДОЗИРОВКА! Превышен безопасный лимит. Риск токсичности!</div>` : ''}
+                </div>
+                `;
+            });
+
+            if (auditCounter === 0) {
+                auditGrid.innerHTML = `<div class="text-[11px] text-gray-500 font-mono text-center">Ваш суточный бюджет пуст. Сложите добавки, чтобы увидеть дозировки до миллиграмма.</div>`;
+            }
+        }
+
+        // Custom intake slots operations
+        const presetsList = ["Утро натощак","Утра завтрак","Обед","Вечер ужин","Перед сном","До тренировки","Во время тренировки","После тренировки"];
+        const presetsGrid = document.getElementById('slot-presets-grid');
+        presetsList.forEach(p => {
+            presetsGrid.innerHTML += `
+            <button onclick="commitAddSlot('${p}')" class="bg-[#161618] border border-[#242427] text-white hover:border-[#34C759] text-[10px] py-1.5 px-2.5 rounded-lg font-bold font-mono uppercase text-center cursor-pointer">
+                ${p}
+            </button>
+            `;
+        });
+
+        function showAddSlotPanel() {
+            const p = document.getElementById('add-slot-panel');
+            p.classList.toggle('hidden');
+        }
+
+        function commitAddSlot(p) {
+            if (slots.length >= 6) {
+                showNotice('Превышен лимит (максимум 6 окон)!');
+                return;
+            }
+            const id = 'slot-offline-' + Date.now();
+            let defTime = '12:00';
+            let safeType = 'morning';
+
+            if (p.includes('натощак')) { defTime = '07:30'; safeType = 'empty_stomach'; }
+            else if (p.includes('Перед сном')) { defTime = '22:00'; safeType = 'sleep'; }
+            else if (p.includes('Ужин') || p.includes('Вечер')) { defTime = '18:30'; safeType = 'evening'; }
+            else if (p.includes('Обед')) { defTime = '13:00'; safeType = 'lunch'; }
+
+            slots.push({ id, label: p, time: defTime, type: safeType });
+            document.getElementById('add-slot-panel').classList.add('hidden');
+            renderApp();
+            showNotice('Добавлено окно "' + p + '"');
+        }
+
+        function removeSlot() {
+            if (slots.length <= 2) {
+                showNotice('Должно остаться минимум 2 медицинских окна!');
+                return;
+            }
+            const removed = slots.pop();
+            const fallbackId = slots[0].id;
+            userStack.forEach(s => {
+                if (s.timeSlotId === removed.id) {
+                    s.timeSlotId = fallbackId;
+                }
+            });
+            renderApp();
+            showNotice('Окно "' + removed.label + '" удалено. Состав распределен.');
+        }
+
+        function triggerOptimization() {
+            if (userStack.length === 0) {
+                showNotice("Добавьте БАДы сначала!");
+                return;
+            }
+
+            const getSlot = (types) => {
+                for (let t of types) {
+                    let s = slots.find(sl => sl.type === t);
+                    if (s) return s.id;
+                }
+                return slots[0].id;
+            };
+
+            let hasBadForms = false;
+
+            userStack.forEach(sup => {
+                const db = DB.find(d => d.id === sup.supplementId);
+                if (!db) return;
+
+                const form = db.forms.find(f => f.name === sup.selectedForm);
+                if (form && form.bioavailability <= 15) {
+                    hasBadForms = true;
+                }
+
+                if (sup.supplementId === 'iron' || sup.supplementId === 'collagen') {
+                    sup.timeSlotId = getSlot(['empty_stomach', 'morning']);
+                } else if (sup.supplementId === 'iodine' || sup.supplementId === 'bcomplex') {
+                    sup.timeSlotId = getSlot(['morning']);
+                } else if (sup.supplementId === 'magnesium') {
+                    if (sup.selectedForm.includes('Малат')) {
+                        sup.timeSlotId = getSlot(['morning']);
+                    } else {
+                        sup.timeSlotId = getSlot(['sleep', 'evening']);
+                    }
+                } else if (sup.supplementId === 'zinc') {
+                    sup.timeSlotId = getSlot(['lunch']);
+                } else if (sup.supplementId === 'calcium') {
+                    sup.timeSlotId = getSlot(['dinner', 'evening']);
+                } else if (sup.supplementId === 'omega3' || sup.supplementId === 'coenzymeq10' || sup.supplementId === 'vitamind3') {
+                    sup.timeSlotId = getSlot(['lunch', 'morning']);
+                } else if (sup.supplementId === 'probiotics') {
+                    sup.timeSlotId = getSlot(['sleep', 'evening']);
+                } else if (sup.supplementId === 'vitamink2') {
+                    sup.timeSlotId = getSlot(['lunch', 'dinner']);
+                }
+            });
+
+            renderApp();
+            showNotice("⚡ Стек оптимизирован!");
+
+            if (hasBadForms) {
+                setTimeout(() => {
+                    alert("🤖 ИИ-РЕКОМЕНДАЦИЯ ПО КЛИНИЧЕСКИМ ФОРМАМ:\n\nИИ рекомендует заменить Оксид на Глицинат или Треонат для повышения КПД!");
+                }, 400);
+            }
+        }
+
+        // Search logic
+        function runOfflineSearch() {
+            const query = document.getElementById('offline-search-input').value.trim().toLowerCase();
+            const resultsBox = document.getElementById('offline-results-box');
+            resultsBox.innerHTML = '';
+
+            if (query === '') return;
+
+            const matches = [];
+            DB.forEach(sup => {
+                sup.forms.forEach((form, idx) => {
+                    if (
+                        sup.nameRu.toLowerCase().includes(query) ||
+                        sup.nameEn.toLowerCase().includes(query) ||
+                        form.name.toLowerCase().includes(query) ||
+                        sup.category.toLowerCase().includes(query)
+                    ) {
+                        matches.push({ sup, form, idx });
+                    }
+                });
+            });
+
+            if (matches.length === 0) {
+                resultsBox.innerHTML = `<div class="text-[11px] text-gray-400 font-mono text-center">Ничего не найдено. Попробуйте Animal Pak, ADAM, Magnesium...</div>`;
+                return;
+            }
+
+            matches.slice(0, 10).forEach(m => {
+                const isBrand = m.form.name.toLowerCase().includes('now foods') || m.form.name.toLowerCase().includes('life extension');
+                const badgeColor = m.form.bioavailability >= 85 ? 'text-[#34C759] border-[#34C759]/20 bg-[#34C759]/10' : m.form.bioavailability >= 40 ? 'text-[#FF9500] border-[#FF9500]/20 bg-[#FF9500]/10' : 'text-[#FF3B30] border-[#FF3B30]/20 bg-[#FF3B30]/10';
+
+                resultsBox.innerHTML += `
+                <div class="p-3 bg-[#1C1C1E] border border-gray-800 hover:border-gray-500 rounded-2xl flex justify-between items-center transition-colors cursor-pointer select-none" onclick="setupAddSupplement('${m.sup.id}', '${m.form.name}')">
+                    <div class="flex flex-col max-w-[70%]">
+                        <span class="font-bold text-[13px] text-white truncate">${m.sup.nameRu}</span>
+                        <span class="text-[10px] text-gray-500 font-mono truncate">${m.form.name}</span>
+                    </div>
+                    <span class="text-[10px] border px-2 py-0.5 rounded font-mono ${badgeColor}">${m.form.bioavailability}% КПД</span>
+                </div>
+                `;
+            });
+        }
+
+        function setupAddSupplement(supId, formName) {
+            const dbItem = DB.find(d => d.id === supId);
+            if (!dbItem) return;
+
+            selectedSearchSupId = supId;
+            selectedSearchForm = formName;
+
+            document.getElementById('offline-setup-panel').classList.remove('hidden');
+            document.getElementById('setup-title').innerText = dbItem.nameRu;
+
+            // Forms drop down select
+            const fs = document.getElementById('setup-form-select');
+            fs.innerHTML = '';
+            dbItem.forms.forEach(f => {
+                const selected = f.name === formName ? 'selected' : '';
+                fs.innerHTML += `<option value="${f.name}" ${selected}>${f.name} (${f.bioavailability}% КПД)</option>`;
+            });
+
+            // Unit/quantity title
+            document.getElementById('setup-dose-label').innerText = 'ДОЗИРОВКА (' + dbItem.unit.toUpperCase() + '):';
+            document.getElementById('setup-dose-input').value = dbItem.defaultDose;
+
+            // Slots selection drop down select
+            const ss = document.getElementById('setup-slot-select');
+            ss.innerHTML = '';
+            slots.forEach(sl => {
+                ss.innerHTML += `<option value="${sl.id}">${sl.label}</option>`;
+            });
+
+            document.getElementById('offline-setup-panel').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function commitAddSupplement() {
+            if (!selectedSearchSupId) return;
+
+            const chosenFormName = document.getElementById('setup-form-select').value;
+            const chosenDoseVal = parseInt(document.getElementById('setup-dose-input').value, 10);
+            const chosenSlotId = document.getElementById('setup-slot-select').value;
+
+            const inst = {
+                id: 'inst-' + Date.now() + '-' + Math.floor(Math.random()*100),
+                supplementId: selectedSearchSupId,
+                selectedForm: chosenFormName,
+                dose: chosenDoseVal,
+                timeSlotId: chosenSlotId
+            };
+
+            userStack.push(inst);
+            renderApp();
+            
+            // reset search & panel
+            document.getElementById('offline-search-input').value = '';
+            document.getElementById('offline-results-box').innerHTML = '';
+            document.getElementById('offline-setup-panel').classList.add('hidden');
+            selectedSearchSupId = null;
+
+            switchTab('stack');
+            showNotice('Добавлено в Стек!');
+        }
+
+        // Supplemental Details Pop up (Composition Deep Dive dialog!)
+        function openSupplementDetails(supId) {
+            const dbItem = DB.find(d => d.id === supId);
+            if (!dbItem) return;
+
+            const modal = document.getElementById('detail-modal');
+            const holder = document.getElementById('modal-content-holder');
+            holder.innerHTML = '';
+
+            let compTableRows = '';
+            if (dbItem.composition) {
+                Object.entries(dbItem.composition).forEach(([nut, amt]) => {
+                    const rules = NUTRIENT_STANDARDS[nut] || { rda: 100, unit: '' };
+                    compTableRows += `
+                    <div class="flex justify-between items-center text-xs py-1.5 border-b border-[#242427]">
+                        <span class="text-gray-400 font-bold">${nut}</span>
+                        <div class="flex items-center gap-1.5 font-mono">
+                            <span class="text-white font-bold">${amt} ${rules.unit}</span>
+                            <span class="text-[10px] bg-white/5 text-gray-400 px-1.5 py-0.5 rounded font-bold">${Math.round(amt/rules.rda*100)}% RDA</span>
+                        </div>
+                    </div>
+                    `;
+                } catch(e) {});
+            }
+
+            let chemicalFormsRows = '';
+            dbItem.forms.forEach(f => {
+                const kpdBadge = f.bioavailability >= 85 ? 'text-[#34C759]' : f.bioavailability >= 40 ? 'text-[#FF9500]' : 'text-[#FF3B30]';
+                chemicalFormsRows += `
+                <div class="p-2 bg-[#0B0B0C] border border-[#242427] rounded-xl flex flex-col gap-1 text-[11px]">
+                    <div class="flex justify-between font-bold">
+                        <span class="text-white">${f.name}</span>
+                        <span class="${kpdBadge} font-mono">${f.bioavailability}% КПД</span>
+                    </div>
+                    <span class="text-gray-400 leading-normal">${f.comment}</span>
+                </div>
+                `;
+            });
+
+            holder.innerHTML = `
+                <div class="flex flex-col gap-0.5">
+                    <span class="text-[10px] font-mono tracking-widest text-[#34C759] uppercase">${dbItem.category}</span>
+                    <h2 class="text-xl font-black text-white leading-tight">${dbItem.nameRu}</h2>
+                    <span class="text-xs text-gray-500 font-mono">${dbItem.nameEn}</span>
+                </div>
+                <p class="text-xs text-gray-400 leading-relaxed font-normal py-2">${dbItem.description}</p>
+                <div class="border-t border-[#242427] pt-2 flex flex-col gap-1.5">
+                    <span class="text-[10px] font-mono text-gray-400 uppercase tracking-widest">Гид по приему:</span>
+                    <p class="text-[11px] leading-relaxed italic text-[#34C759] font-mono">${dbItem.timingGuide}</p>
+                </div>
+                
+                ${compTableRows ? `
+                <div class="border-t border-[#242427] pt-2.5 flex flex-col gap-2">
+                    <span class="text-[10px] font-mono text-gray-400 uppercase tracking-widest">Клинический состав (COMPOSITION FACTS):</span>
+                    <div class="flex flex-col gap-1 max-h-48 overflow-y-auto pr-1">${compTableRows}</div>
+                </div>
+                ` : ''}
+
+                <div class="border-t border-[#242427] pt-3 flex flex-col gap-2">
+                    <span class="text-[10px] font-mono text-gray-400 uppercase tracking-widest">Доступные формы и биодоступность:</span>
+                    <div class="flex flex-col gap-1.5">${chemicalFormsRows}</div>
+                </div>
+            `;
+
+            modal.classList.remove('hidden');
+        }
+
+        function closeDetailModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+        }
+
+        function showNotice(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        function copyPlanText() {
+            // Evaluates active stack text output
+            let output = "🧬 BIOSTACK AI — Standalone STACK SUMMARY\n";
+            output += "========================================\n";
+            slots.forEach(sl => {
+                const sIn = userStack.filter(s => s.timeSlotId === sl.id);
+                if (sIn.length === 0) return;
+                output += sl.label.toUpperCase() + " (" + sl.time + ")\n";
+                sIn.forEach(sup => {
+                    const db = DB.find(d => d.id === sup.supplementId);
+                    output += " - " + db.nameRu + " (" + sup.selectedForm + "): " + sup.dose + " " + db.unit + "\n";
+                });
+                output += "\n";
+            });
+            output += "========================================\n";
+            output += "Generated offline with BioStack AI.";
+
+            navigator.clipboard.writeText(output).then(() => {
+                showNotice('Текст скопирован в буфер обмена!');
+            }).catch(err => {
+                alert('Ошибка копирования текста: ' + err);
+            });
+        }
+
+        // Launch app on load
+        window.addEventListener('load', renderApp);
+    </script>
+</body>
+</html>
